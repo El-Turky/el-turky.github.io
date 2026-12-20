@@ -28,14 +28,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <body>
 
 <style>
-header{background:var(--blue);color:#fff}
-.top{display:flex;align-items:center;gap:14px;padding-block:14px;flex-wrap:wrap}
-.logo{width:46px;height:46px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
-.logo b{font:900 22px "Noto Kufi Arabic";color:var(--blue)}.logo i{display:block;width:30px;height:4px;background:linear-gradient(90deg,var(--green) 33%,#fff 33% 66%,var(--red) 66%)}
+header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:6;box-shadow:0 6px 20px #0004}
+header::after{content:"";display:block;height:4px;background:linear-gradient(90deg,var(--green) 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%)}
+.top{display:flex;align-items:center;gap:14px;padding-block:10px;flex-wrap:wrap}
 .brand h1{font-size:22px}.brand span{font-size:14px;opacity:.8}
 nav{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
 nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:600;min-height:44px;display:flex;align-items:center}
-nav a[aria-current]{background:#fff;color:var(--blue)}
+nav a[aria-current]{background:#fff;color:var(--blue)}nav a:hover:not([aria-current]){background:#ffffff1a}
 #banner{display:none;background:#fff3cd;color:#5c4400;padding:10px 16px;font-size:14px;text-align:center}
 </style>
 <header>
@@ -75,6 +74,16 @@ main{padding-block:22px 60px}
 .evs{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:14px}
 .evs div:nth-child(odd){text-align:right}.evs div:nth-child(even){text-align:left}
 .acts{display:flex;gap:8px;flex-wrap:wrap}.acts>*{flex:1 1 auto}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tools .acts{flex:0 1 auto}.tools .acts button{min-height:40px;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips span{background:var(--chip);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}.chips .lv{background:var(--red);color:#fff}
+.grp{margin:0 0 22px}.grp h3{font-size:20px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.m{transition:transform .15s,box-shadow .15s}.m:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0003}
+.m.live{box-shadow:0 0 0 1px var(--red) inset,0 0 24px #e4002b33}
+.tm{font-size:17px}
+.cd{font-size:13px;color:var(--mute);text-align:center}
+.acts2{display:flex;gap:8px}.acts2>*{flex:1;min-height:38px;font-size:14px}
+.tl .cp{margin-inline-start:auto;min-height:32px;padding:0 10px;font-size:12px;flex:none}
 .empty{padding:40px;text-align:center;color:var(--mute);background:var(--card);border-radius:16px;border:1px dashed var(--line)}
 .skel{height:190px;border-radius:16px;background:linear-gradient(90deg,var(--card),var(--chip),var(--card));background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
@@ -85,7 +94,8 @@ main{padding-block:22px 60px}
   <div class="sec-h"><div><h2>المباريات</h2><p class="mute" style="margin:4px 0 0">كل المواعيد بتوقيت القاهرة · تحديث تلقائي كل 15 ثانية أثناء المباريات · <span id="upd"></span></p></div>
   <button id="refresh" type="button">تحديث الآن</button></div>
   <div class="days" id="days" role="toolbar" aria-label="اختر اليوم"></div>
-  <div class="grid" id="mlist"></div>
+  <div class="tools"><div class="chips" id="mchips"></div><div class="acts"><button type="button" data-day="sched">📋 مواعيد اليوم</button><button type="button" data-day="res">📋 نتائج اليوم</button><button type="button" class="dark" data-day="briefs">📋 كل البريفات</button></div></div>
+  <div id="mlist"></div>
 </section>
 
 <style>
@@ -155,14 +165,14 @@ tr.z-ucl td:first-child{box-shadow:inset -4px 0 var(--blue2)}tr.z-uel td:first-c
 </style>
 <section id="v-table" hidden>
   <div class="sec-h"><div><h2>جدول الترتيب</h2><p class="mute" style="margin:4px 0 0">الدوري الإيطالي · موسم 2026/27</p></div>
-  <div class="acts"><button class="pri" id="tblimg" type="button">صورة الترتيب</button></div></div>
+  <div class="acts"><button class="pri" id="tblimg" type="button">صورة الترتيب</button><button id="tbltxt" type="button">📋 نسخ الترتيب نصًا</button></div></div>
   <div class="scroll"><table id="tbl"><thead><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>نقاط</th></tr></thead><tbody></tbody></table></div>
   <div class="legend"><span style="--c:var(--blue2)">دوري الأبطال</span><span style="--c:#f59e0b">الدوري الأوروبي</span><span style="--c:var(--green)">دوري المؤتمر</span><span style="--c:var(--red)">الهبوط</span></div>
 </section>
 
 <section id="v-scorers" hidden>
   <div class="sec-h"><div><h2>الهدافون وصناع اللعب</h2><p class="mute" style="margin:4px 0 0">أفضل 20 لاعبًا هذا الموسم</p></div>
-  <div class="acts"><button class="pri" id="scimg" type="button">صورة الهدافين</button><button id="asimg" type="button">صورة صناع اللعب</button></div></div>
+  <div class="acts"><button class="pri" id="scimg" type="button">صورة الهدافين</button><button id="sctxt" type="button">📋 نسخ الهدافين نصًا</button><button id="asimg" type="button">صورة صناع اللعب</button></div></div>
   <div class="two">
     <div class="scroll"><table id="tsc"><thead><tr><th>#</th><th>اللاعب</th><th>الفريق</th><th>مباريات</th><th>أهداف</th></tr></thead><tbody></tbody></table></div>
     <div class="scroll"><table id="tas"><thead><tr><th>#</th><th>اللاعب</th><th>الفريق</th><th>مباريات</th><th>صناعة</th></tr></thead><tbody></tbody></table></div>
@@ -197,7 +207,7 @@ tr.z-ucl td:first-child{box-shadow:inset -4px 0 var(--blue2)}tr.z-uel td:first-c
 #simActs{padding:12px 16px 16px}
 #alerts{position:fixed;top:12px;left:12px;z-index:11;display:grid;gap:8px;max-width:min(380px,calc(100vw - 24px))}
 .al{background:var(--red);color:#fff;border-radius:14px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;box-shadow:0 8px 24px #0006}
-.al b{font-family:"Noto Kufi Arabic";font-size:16px}.al span{grid-column:1;font-size:14px;opacity:.9}.al .btn{grid-row:1/3;grid-column:2;background:#fff;color:var(--red);border-color:#fff}.al button{grid-column:1/-1;justify-self:start;min-height:32px;background:transparent;border:0;color:#fff;padding:0}
+.al b{font-family:"Noto Kufi Arabic";font-size:16px}.al span{grid-column:1;font-size:14px;opacity:.9}.al .btn{grid-row:1/3;grid-column:2;background:#fff;color:var(--red);border-color:#fff}.al .alc{grid-column:1/-1;background:#fff2;border-color:#fff6;color:#fff;min-height:40px}.al .alx{grid-column:1/-1;justify-self:start;min-height:32px;background:transparent;border:0;color:#fff;padding:0}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--blue);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;z-index:10}
 #toast.on{opacity:1}
 footer{border-top:1px solid var(--line);padding:20px 16px;text-align:center;font-size:14px;color:var(--mute)}
@@ -346,23 +356,35 @@ function renderDays(){
     h+=`<button type="button" data-d="${k}" class="${i===0?'today':''}" aria-pressed="${k===curDay}"${i===0?' aria-current="date"':''}>${lbl}<small>${new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,day:'numeric',month:'short'}).format(d)}</small></button>`}
   $('days').innerHTML=h;$('days').querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});
 }
-function evLine(m,side){return m.ev.filter(e=>e.team===m[side].id).map(e=>`${e.kind==='red'?'🟥':'⚽'} ${esc(pn(e.who))}${e.pen?' (ج)':''}${e.og?' (ع.م)':''} <span class="mute">د${esc(mn(e.min))}</span>`).join('<br>')}
+function evLine(m,side){return m.ev.filter(e=>e.team===m[side].id).map(e=>`${e.kind==='red'?'🟥':'⚽'} ${esc(pn(e.who))}${e.og?' (هدف ذاتي)':''} <span class="mute">${esc(mn(e.min))}</span>`).join('<br>')}
 function matchCard(m){
   const [s,l]=status(m);const played=m.state!=='pre';
   return `<article class="m${l?' live':''}">
   <div class="st${l?' l':''}">${esc(s)}${m.state==='pre'?' · '+esc(fmtDay(m.date)):''}</div>
   <div class="row"><div class="tm">${crest(m.home)}${esc(tn(m.home))}</div><div class="sc">${played?esc(m.away.score)+' - '+esc(m.home.score):'—'}</div><div class="tm">${crest(m.away)}${esc(tn(m.away))}</div></div>
   ${m.ev.length?`<div class="evs"><div>${evLine(m,'home')}</div><div>${evLine(m,'away')}</div></div>`:''}
+  ${m.state==='pre'?`<div class="cd">${esc(countdown(m.date))}</div>`:''}
   ${m.venue?`<div class="st">🏟️ ${esc(m.venue)}</div>`:''}
-  <div class="acts"><a class="btn pri" href="#match-${esc(m.id)}">استوديو التغطية</a>${played?`<button type="button" class="dark" data-brief="${esc(m.id)}">📋 بريف الفول تايم</button>`:''}<button type="button" data-qsim="${esc(m.id)}">معاينة على X</button></div>
+  <div class="acts"><a class="btn pri" href="#match-${esc(m.id)}">استوديو التغطية</a>${played?`<button type="button" class="dark" data-brief="${esc(m.id)}">📋 بريف الفول تايم</button>`:''}</div>
+  <div class="acts2"><button type="button" data-qsim="${esc(m.id)}">معاينة على X</button><button type="button" data-tag="${esc(m.id)}"># نسخ الهاشتاج</button></div>
   </article>`;
+}
+function countdown(d){const ms=d-Date.now();if(ms<=0)return 'تنطلق الآن';const h=Math.floor(ms/36e5),mi=Math.floor(ms%36e5/6e4);if(h>=48)return '';return 'تنطلق بعد '+(h?h+' س ':'')+mi+' د'}
+function dayText(kind){
+  const ms=cache[curDay]||[];const post=ms.filter(m=>m.state!=='pre'),pre=ms.filter(m=>m.state==='pre');
+  if(kind==='sched'){if(!ms.length)return '';return `مواعيد مباريات ${curDay===ymd(new Date())?'اليوم':fmtDay(ms[0].date)} في الدوري الإيطالي 🇮🇹\n\n`+ms.map(m=>`${tn(m.home)} 🆚 ${tn(m.away)} | ${fmtTime(m.date)}`).join('\n')+`\n\n⏰ بتوقيت القاهرة\n\n${SET.tag}`}
+  if(kind==='res'){if(!post.length)return '';return `نتائج مباريات ${curDay===ymd(new Date())?'اليوم':fmtDay(post[0].date)} في الدوري الإيطالي 🇮🇹\n\n`+post.map(m=>`${m.state==='in'?'🔴 ':''}${scoreTxt(m)}`).join('\n')+(pre.length?`\n\nتابعونا في بقية مباريات اليوم 👇`:'')+`\n\n${SET.tag}`}
+  if(kind==='briefs')return post.filter(m=>m.state==='post').map(m=>briefFT(m,null)).join('\n\n———————\n\n');
 }
 async function renderMatches(force){
   renderDays();
   const list=$('mlist');if(!cache[curDay]||force===1)list.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   const ms=await loadDay(curDay,force);
   if(route().v!=='matches')return;
-  list.innerHTML=ms.length?ms.map(matchCard).join(''):`<div class="empty">لا توجد مباريات في هذا اليوم.<br>اختر يومًا آخر من الشريط بالأعلى.</div>`;
+  const G=[['in','🔴 مباشر الآن'],['pre','⏰ القادمة'],['post','✅ انتهت']].map(([st,t])=>[t,ms.filter(m=>(m.state==='in'?'in':m.state)===st)]).filter(g=>g[1].length);
+  const n=st=>ms.filter(m=>m.state===st).length;
+  $('mchips').innerHTML=ms.length?[n('in')?`<span class="lv">${n('in')} مباشر</span>`:'',n('pre')?`<span>${n('pre')} قادمة</span>`:'',n('post')?`<span>${n('post')} انتهت</span>`:''].join(''):'';
+  list.innerHTML=ms.length?G.map(([t,a])=>`<section class="grp"><h3>${t}</h3><div class="grid">${a.map(matchCard).join('')}</div></section>`).join(''):`<div class="empty">لا توجد مباريات في هذا اليوم.<br>اختر يومًا آخر من الشريط بالأعلى.</div>`;
 }
 
 /* ---------- captions (random, context-aware) ---------- */
@@ -382,7 +404,7 @@ function timeline(m,su){
   if(list.some(g=>g.og)&&m.home.score!==''&&cnt(list)!==+m.home.score){const f=list.map(g=>g.og?{...g,home:!g.home}:g);if(cnt(f)===+m.home.score)list=f}
   let h=0,a=0;return list.map(g=>{const bh=h,ba=a;g.home?h++:a++;return {...g,bh,ba,h,a}});
 }
-function goalsOf(m,su,side){const home=side==='home';return timeline(m,su).filter(g=>g.home===home).map(g=>`${pns(g.who)} د${mn(g.min)}${g.pen?' (ج)':''}${g.og?' (ع.م)':''}`)}
+function goalsOf(m,su,side){const home=side==='home';return timeline(m,su).filter(g=>g.home===home).map(g=>`${pns(g.who)}${g.og?' (هدف ذاتي)':''} ${mn(g.min)}`)}
 function goalCaption(m,tl,i){
   const g=tl[i],T=g.home?m.home:m.away,full=pn(g.who),short=pns(g.who);
   const total=g.h+g.a,tN=g.home?g.h:g.a,oN=g.home?g.a:g.h,bT=g.home?g.bh:g.ba,bO=g.home?g.ba:g.bh;
@@ -418,6 +440,7 @@ function ftCaption(m,tl,tbl){
   const r=(tbl||[]).find(x=>x.t.id===W.id);if(r&&r.rank===1){const gap=r.pts-((tbl[1]||{}).pts??r.pts);S.push(cw?`كتيبة ${cw} تحافظ على الصدارة${gap>0?' بالـ'+gap:''} 🔥🔥`:`${tn(W)} يحافظ على الصدارة${gap>0?' بالـ'+gap:''} 🔥🔥`)}
   return pick(S.length&&Math.random()<.8?S:C.concat(S));
 }
+function redCaption(m,k){const T=k.team===m.home.id?m.home:m.away,f=pn(k.p[0]);return pick([`طرد ${f} 🟥 و${tn(T)} يكمل بعشرة لاعبين`,`بطاقة حمراء لـ${f} 🟥`,`${tn(T)} منقوص العدد بعد طرد ${f} 😳`])}
 function htCaption(m){const hs=+m.home.score||0,as=+m.away.score||0;if(hs===as)return pick([hs?'تعادل إيجابي مع نهاية الشوط الأول ⏸️':'تعادل سلبي مع نهاية الشوط الأول ⏸️',`نهاية الشوط الأول بين ${tn(m.home)} و${tn(m.away)} ⏸️`]);const W=hs>as?m.home:m.away;return pick([`${tn(W)} يتقدم مع نهاية الشوط الأول ⏸️`,`نهاية الشوط الأول بتقدم ${tn(W)} ${e1()}`,`${nick(W)} في المقدمة مع نهاية الشوط الأول ⏸️`])}
 function preCaption(m){const H=tn(m.home),A=tn(m.away);return pick([`${H} 🆚 ${A}.. توقعاتكم؟ 👇`,`موعدنا مع ${H} و${A} 🔜`,`مواجهة مرتقبة بين ${H} و${A} 🔥`])+`\n\n⏰ ${fmtTime(m.date)} بتوقيت القاهرة${m.venue?'\n🏟️ '+m.venue:''}`}
 const withTags=(m,t)=>`${t}\n\n${tags(m)}`;
@@ -466,10 +489,11 @@ async function renderMatch(id,quiet){
   renderPosts(quiet);
   // timeline
   const KT={Goal:'⚽',Substitution:'🔁','Yellow Card':'🟨','Red Card':'🟥',Halftime:'⏸️','Penalty - Scored':'⚽','Own Goal':'⚽'};
-  const keys=SUM.key.filter(k=>KT[k.t]||k.goal);
+  const keys=SUM.key.filter(k=>KT[k.t]||k.goal);let gi=0;
   $('tl').innerHTML=keys.length?keys.map(k=>{const t=k.team?(k.team===m.home.id?m.home:m.away):null;
     const txt=k.t==='Substitution'?`تبديل: دخول ${esc(pn(k.p[0]))} وخروج ${esc(pn(k.p[1]))}`:k.t==='Halftime'?'نهاية الشوط الأول':esc(pn(k.p[0]))+(k.goal&&k.p[1]&&!/pen|own/i.test(k.t)?` <span class="mute">(صناعة ${esc(pn(k.p[1]))})</span>`:'');
-    return `<li><b>${esc(k.min)}</b><span>${KT[k.t]||'⚽'} ${txt}${t?` <span class="mute">· ${esc(tn(t))}</span>`:''}</span></li>`}).join(''):'<li class="mute">لا توجد أحداث بعد.</li>';
+    const cap=k.goal?` data-g="${gi++}"`:/Red/.test(k.t)?` data-r="${SUM.key.indexOf(k)}"`:'';
+    return `<li><b>${esc(k.min)}</b><span>${KT[k.t]||'⚽'} ${txt}${t?` <span class="mute">· ${esc(tn(t))}</span>`:''}</span>${cap?`<button type="button" class="cp"${cap}>نسخ كابشن</button>`:''}</li>`}).join(''):'<li class="mute">لا توجد أحداث بعد.</li>';
   // stats
   const sh=SUM.stats.find(x=>x.team===m.home.id)?.s,sa=SUM.stats.find(x=>x.team===m.away.id)?.s;
   $('mstats').innerHTML=sh&&sa?`<div class="l mute"><span>${esc(tn(m.home))}</span><span>${esc(tn(m.away))}</span></div>`+STATS.filter(([k])=>sh[k]!=null).map(([k,lbl,f])=>{const a=parseFloat(sh[k])||0,b=parseFloat(sa[k])||0,tot=a+b||1;f=f||(v=>v);
@@ -637,11 +661,14 @@ $('refresh').addEventListener('click',()=>renderMatches(1));
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ptab=b.dataset.t;renderPosts()});
 $('posts').addEventListener('input',e=>{const p=e.target.closest('.post');if(p)updPost(p)});
 $('posts').addEventListener('click',e=>{const re=e.target.closest('[data-re]');if(re){const p=re.closest('.post'),g=GENS[+p.dataset.i];if(g){p.querySelector('textarea').value=g();updPost(p)}return}if(e.target.closest('[data-copy]'))copy(e.target.closest('.post').querySelector('textarea').value)});
+$('tl').addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b||!CUR)return;const tl=timeline(CUR,SUM);if(b.dataset.g!=null)copy(withTags(CUR,goalCaption(CUR,tl,+b.dataset.g)));else copy(withTags(CUR,redCaption(CUR,SUM.key[+b.dataset.r])))});
 $('ckind').addEventListener('change',drawMatch);$('csize').addEventListener('change',drawMatch);
 const fname=()=>`${CUR?tn(CUR.home)+'-'+tn(CUR.away):'card'}-${$('ckind').value}`.replace(/\s+/g,'_');
 $('dl').addEventListener('click',()=>exportCanvas($('cv'),'dl',fname()));
 $('cpimg').addEventListener('click',()=>exportCanvas($('cv'),'copy',fname()));
 $('shimg').addEventListener('click',()=>exportCanvas($('cv'),'share',fname()));
+$('tbltxt').addEventListener('click',()=>{if(!TABLE)return;copy('ترتيب الدوري الإيطالي 🇮🇹\n\n'+TABLE.map(r=>`${r.rank}. ${tn(r.t)} – ${r.pts} نقطة`).join('\n')+'\n\n'+SET.tag)});
+$('sctxt').addEventListener('click',()=>{if(!LEAD)return;copy('ترتيب هدافي الدوري الإيطالي ⚽\n\n'+LEAD.g.slice(0,10).map((r,i)=>`${i+1}. ${pn(r.n)} (${tn(r.t)}) – ${r.v}`).join('\n')+'\n\n'+SET.tag)});
 $('tblimg').addEventListener('click',async()=>{if(!TABLE)return;const cv=await drawList('جدول الترتيب',TABLE.map(r=>({t:r.t,label:tn(r.t),v:r.pts,sub:`${r.gp} مباراة · ${r.gd>0?'+':''}${r.gd}`,z:r.z})),'النقاط');exportCanvas(cv,'dl','ترتيب_الدوري_الإيطالي')});
 $('scimg').addEventListener('click',async()=>{if(!LEAD)return;const cv=await drawList('هدافو الدوري',LEAD.g.slice(0,10).map(r=>({t:r.t,label:pn(r.n),v:r.v,sub:tn(r.t)})),'أهداف');exportCanvas(cv,'dl','هدافو_الدوري')});
 $('asimg').addEventListener('click',async()=>{if(!LEAD)return;const cv=await drawList('صناع اللعب',LEAD.a.slice(0,10).map(r=>({t:r.t,label:pn(r.n),v:r.v,sub:tn(r.t)})),'صناعة');exportCanvas(cv,'dl','صناع_اللعب')});
@@ -673,6 +700,8 @@ $('sim').addEventListener('click',e=>{if(e.target.id==='sim')simClose();const b=
 addEventListener('keydown',e=>{if(e.key==='Escape'){simClose();$('dlg').classList.remove('on')}});
 $('simCopyAll').addEventListener('click',()=>copy(SIM_T.join('\n\n———\n\n')));
 $('posts').addEventListener('click',e=>{if(!e.target.closest('[data-sim]'))return;const all=[...$('posts').querySelectorAll('textarea')].map(x=>x.value);simOpen(ptab==='thread'?all:[e.target.closest('.post').querySelector('textarea').value],true)});
+document.querySelector('.tools').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const t=dayText(b.dataset.day);if(t)copy(t);else toast('لا يوجد ما يُنسخ لهذا اليوم بعد')});
+$('mlist').addEventListener('click',e=>{const tg=e.target.closest('[data-tag]');if(tg){const m=(cache[curDay]||[]).find(x=>x.id===tg.dataset.tag);if(m)copy(tags(m));return}});
 $('mlist').addEventListener('click',e=>{const bb=e.target.closest('[data-brief]');if(bb){const m=(cache[curDay]||[]).find(x=>x.id===bb.dataset.brief);if(m)copy(briefFT(m,null));return}});
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-qsim]');if(!b)return;const m=(cache[curDay]||[]).find(x=>x.id===b.dataset.qsim);if(m)simOpen([quickPost(m)],false)});
 /* ---------- live goal alerts ---------- */
@@ -686,10 +715,12 @@ function checkGoals(old,now){
 }
 function alertGoal(m,txt,ft){
   const box=$('alerts');const d=document.createElement('div');d.className='al';
-  d.innerHTML=`<b>${esc(txt)}</b><span>${esc(scoreTxt(m))}</span><a class="btn pri" href="#match-${esc(m.id)}" data-tab="${ft?'ft':'goal'}">جهّز المنشور</a><button type="button" aria-label="إغلاق">✕</button>`;
+  const tl=timeline(m,null),cap=ft?briefFT(m,null):(tl.length?withTags(m,goalCaption(m,tl,tl.length-1)):'');ALC.set(d,cap);
+  d.innerHTML=`<b>${esc(txt)}</b><span>${esc(scoreTxt(m))}</span><a class="btn pri" href="#match-${esc(m.id)}" data-tab="${ft?'brief':'goal'}">افتح الاستوديو</a><button type="button" class="alc">${ft?'📋 انسخ البريف':'📋 انسخ الكابشن'}</button><button type="button" class="alx" aria-label="إغلاق">✕ إغلاق</button>`;
   box.prepend(d);beep();setTimeout(()=>d.remove(),60000);
 }
-$('alerts').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(a){PEND=a.dataset.tab;a.closest('.al').remove()}if(e.target.closest('button'))e.target.closest('.al').remove()});
+const ALC=new WeakMap();
+$('alerts').addEventListener('click',e=>{const a=e.target.closest('a[data-tab]');if(a){PEND=a.dataset.tab;a.closest('.al').remove();return}const c=e.target.closest('.alc');if(c){copy(ALC.get(c.closest('.al'))||'');return}if(e.target.closest('.alx'))e.target.closest('.al').remove()});
 let PEND=null;
 
 /* ---------- auto refresh ---------- */
