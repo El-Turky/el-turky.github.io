@@ -428,7 +428,7 @@ function buildPosts(m,su){
   const T=t=>()=>withTags(m,t()),tl=timeline(m,su),P={};
   P.preview=[T(()=>preCaption(m))];
   P.lineup=(su?.xi||[]).map(x=>{const t=x.team===m.home.id?m.home:m.away,o=x.team===m.home.id?m.away:m.home;
-    return T(()=>`${pick(['التشكيلة الرسمية','تشكيلة'])} ${tn(t)} ${pick(['أمام','لمواجهة'])} ${tn(o)} 📋${x.form?' ('+iso(x.form)+')':''}\n\n🧤 ${pn(x.xi[0]?.n)}\n${x.xi.slice(1).map(p=>pns(p.n)).join(' – ')}`)});
+    return T(()=>`${pick(['التشكيلة الرسمية '+li(tn(t)),'تشكيلة '+tn(t)])} ${pick(['أمام','لمواجهة'])} ${tn(o)} 📋${x.form?' ('+iso(x.form)+')':''}\n\n🧤 ${pn(x.xi[0]?.n)}\n${x.xi.slice(1).map(p=>pns(p.n)).join(' – ')}`)});
   if(!P.lineup.length)P.lineup=[()=>'التشكيلات لم تُعلن بعد. تظهر عادة قبل المباراة بساعة.'];
   P.goal=tl.length?tl.map((g,i)=>T(()=>goalCaption(m,tl,i))).reverse():[()=>'لم تُسجل أهداف بعد.'];
   P.ht=[T(()=>htCaption(m))];
