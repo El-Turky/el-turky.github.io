@@ -1,7 +1,9 @@
 {
+  "siteName": "Elturky Games",
   "developerName": "Mahmoud Elturky",
   "email": "m.turkey614@gmail.com",
   "apps": [
-    { "name": "Sortella: Color Sort Puzzle", "playUrl": "" }
+    { "name": "Sortella: Color Sort Puzzle", "playUrl": "" },
+    { "name": "Elite Balls Shooter", "tagline": "Shoot balls through x2 and x3 gates, power up 10 heroes and climb the zombie mountain.", "privacyUrl": "elite-balls-shooter-privacy.html", "playUrl": "" }
   ]
 }

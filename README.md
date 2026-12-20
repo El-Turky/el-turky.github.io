@@ -1,4 +1,4 @@
-# Game Website (free on GitHub Pages)
+# Elturky Games website (GitHub Pages)
 
 Privacy policy + app-ads.txt + admin panel (config.json) for your Android games.
 
@@ -9,3 +9,8 @@ Privacy policy + app-ads.txt + admin panel (config.json) for your Android games.
 5. Your links: `https://YOUR-USERNAME.github.io`, `/privacy.html`, `/app-ads.txt`, `/config.json`.
 
 **Admin panel:** edit `config.json` to turn ads on/off or change how often interstitial ads show. The app reads it every time it opens.
+
+## Games on this site
+- **Sortella: Color Sort Puzzle**: privacy `/privacy.html`, admin panel `/config.json`
+- **Elite Balls Shooter**: privacy `/elite-balls-shooter-privacy.html`, admin panel `/elite-balls-shooter-config.json`
+- **Civils Clash**: privacy `/civils-clash-privacy.html`
