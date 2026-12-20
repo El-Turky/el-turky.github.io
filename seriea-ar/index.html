@@ -40,7 +40,6 @@ nav a[aria-current]{background:#fff;color:var(--blue)}
 </style>
 <header>
   <div class="wrap top">
-    <div class="logo" aria-hidden="true"><div><b>آ</b><i></i></div></div>
     <div class="brand"><h1>سيري آ بالعربي</h1><span id="hdHandle">@seriea_ar · مركز التغطية</span></div>
     <nav id="nav">
       <a href="#matches">المباريات</a>
@@ -59,7 +58,8 @@ main{padding-block:22px 60px}
 .days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:16px}
 .days button{flex:none;scroll-snap-align:start;flex-direction:column;gap:0;min-width:74px;padding:6px 10px;line-height:1.3}
 .days button small{font-weight:400;color:var(--mute);font-size:13px}
-.days button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}.days button[aria-pressed=true] small{color:#cdd6f5}
+.days button.today{border:2px solid var(--red);color:var(--red)}.days button.today small{color:var(--red)}
+.days button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 4px 14px #e4002b55}.days button[aria-pressed=true] small{color:#ffe0e6}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}
 .m{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .m.live{border-color:var(--red);box-shadow:0 0 0 1px var(--red) inset}
@@ -343,7 +343,7 @@ let curDay=ymd(new Date());
 function renderDays(){
   const today=new Date();let h='';
   for(let i=-4;i<=10;i++){const d=addDays(today,i),k=ymd(d);const lbl=i===0?'اليوم':i===-1?'أمس':i===1?'غدًا':new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'short'}).format(d);
-    h+=`<button type="button" data-d="${k}" aria-pressed="${k===curDay}">${lbl}<small>${new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,day:'numeric',month:'short'}).format(d)}</small></button>`}
+    h+=`<button type="button" data-d="${k}" class="${i===0?'today':''}" aria-pressed="${k===curDay}"${i===0?' aria-current="date"':''}>${lbl}<small>${new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,day:'numeric',month:'short'}).format(d)}</small></button>`}
   $('days').innerHTML=h;$('days').querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});
 }
 function evLine(m,side){return m.ev.filter(e=>e.team===m[side].id).map(e=>`${e.kind==='red'?'🟥':'⚽'} ${esc(pn(e.who))}${e.pen?' (ج)':''}${e.og?' (ع.م)':''} <span class="mute">د${esc(mn(e.min))}</span>`).join('<br>')}
@@ -354,7 +354,7 @@ function matchCard(m){
   <div class="row"><div class="tm">${crest(m.home)}${esc(tn(m.home))}</div><div class="sc">${played?esc(m.away.score)+' - '+esc(m.home.score):'—'}</div><div class="tm">${crest(m.away)}${esc(tn(m.away))}</div></div>
   ${m.ev.length?`<div class="evs"><div>${evLine(m,'home')}</div><div>${evLine(m,'away')}</div></div>`:''}
   ${m.venue?`<div class="st">🏟️ ${esc(m.venue)}</div>`:''}
-  <div class="acts"><a class="btn pri" href="#match-${esc(m.id)}">استوديو التغطية</a><button type="button" data-qsim="${esc(m.id)}">معاينة على X</button></div>
+  <div class="acts"><a class="btn pri" href="#match-${esc(m.id)}">استوديو التغطية</a>${played?`<button type="button" class="dark" data-brief="${esc(m.id)}">📋 بريف الفول تايم</button>`:''}<button type="button" data-qsim="${esc(m.id)}">معاينة على X</button></div>
   </article>`;
 }
 async function renderMatches(force){
@@ -377,7 +377,10 @@ const minNum=s=>{const x=String(s||'').match(/(\d+)\D*(\d+)?/);return x?+x[1]+(+
 function timeline(m,su){
   const gs=(su?.key||[]).filter(k=>k.goal);
   const src=gs.length?gs.map(k=>({team:k.team,min:k.min,who:k.p[0],ast:k.p[1],pen:/pen/i.test(k.t),og:/own/i.test(k.t)})):m.ev.filter(e=>e.kind==='goal').map(e=>({team:e.team,min:e.min,who:e.who,pen:e.pen,og:e.og}));
-  let h=0,a=0;return src.map(g=>{const home=g.team===m.home.id,bh=h,ba=a;home?h++:a++;return {...g,home,bh,ba,h,a}});
+  let list=src.map(g=>({...g,home:g.team===m.home.id}));
+  const cnt=l=>l.filter(g=>g.home).length;
+  if(list.some(g=>g.og)&&m.home.score!==''&&cnt(list)!==+m.home.score){const f=list.map(g=>g.og?{...g,home:!g.home}:g);if(cnt(f)===+m.home.score)list=f}
+  let h=0,a=0;return list.map(g=>{const bh=h,ba=a;g.home?h++:a++;return {...g,bh,ba,h,a}});
 }
 function goalsOf(m,su,side){const home=side==='home';return timeline(m,su).filter(g=>g.home===home).map(g=>`${pns(g.who)} د${mn(g.min)}${g.pen?' (ج)':''}${g.og?' (ع.م)':''}`)}
 function goalCaption(m,tl,i){
@@ -418,6 +421,11 @@ function ftCaption(m,tl,tbl){
 function htCaption(m){const hs=+m.home.score||0,as=+m.away.score||0;if(hs===as)return pick([hs?'تعادل إيجابي مع نهاية الشوط الأول ⏸️':'تعادل سلبي مع نهاية الشوط الأول ⏸️',`نهاية الشوط الأول بين ${tn(m.home)} و${tn(m.away)} ⏸️`]);const W=hs>as?m.home:m.away;return pick([`${tn(W)} يتقدم مع نهاية الشوط الأول ⏸️`,`نهاية الشوط الأول بتقدم ${tn(W)} ${e1()}`,`${nick(W)} في المقدمة مع نهاية الشوط الأول ⏸️`])}
 function preCaption(m){const H=tn(m.home),A=tn(m.away);return pick([`${H} 🆚 ${A}.. توقعاتكم؟ 👇`,`موعدنا مع ${H} و${A} 🔜`,`مواجهة مرتقبة بين ${H} و${A} 🔥`])+`\n\n⏰ ${fmtTime(m.date)} بتوقيت القاهرة${m.venue?'\n🏟️ '+m.venue:''}`}
 const withTags=(m,t)=>`${t}\n\n${tags(m)}`;
+function briefFT(m,su){
+  const tl=timeline(m,su),side=h=>tl.filter(g=>g.home===h).map(g=>`${pn(g.who)}${g.og?' (هدف ذاتي)':''} ${mn(g.min)}`);
+  const H=side(true),A=side(false);
+  return [`${tn(m.home)} ${m.home.score||0} (هوم)`,H.join('\n'),`${tn(m.away)} ${m.away.score||0}`,A.join('\n')].filter(Boolean).join('\n\n');
+}
 function quickPost(m){
   if(m.state==='pre')return withTags(m,preCaption(m));
   const tl=timeline(m,null);
@@ -426,6 +434,7 @@ function quickPost(m){
 }
 function buildPosts(m,su){
   const T=t=>()=>withTags(m,t()),tl=timeline(m,su),P={};
+  P.brief=[()=>m.state==='pre'?'البريف يظهر بعد انطلاق المباراة.':briefFT(m,su)];
   P.preview=[T(()=>preCaption(m))];
   P.lineup=(su?.xi||[]).map(x=>{const t=x.team===m.home.id?m.home:m.away,o=x.team===m.home.id?m.away:m.home;
     return T(()=>`${pick(['التشكيلة الرسمية '+li(tn(t)),'تشكيلة '+tn(t)])} ${pick(['أمام','لمواجهة'])} ${tn(o)} 📋${x.form?' ('+iso(x.form)+')':''}\n\n🧤 ${pn(x.xi[0]?.n)}\n${x.xi.slice(1).map(p=>pns(p.n)).join(' – ')}`)});
@@ -441,7 +450,7 @@ function buildPosts(m,su){
   P.thread.push(()=>`رأيكم في المباراة؟ ومين نجم اللقاء؟ 👇`);
   return P;
 }
-const PTABS=[['preview','قبل المباراة'],['lineup','التشكيلة'],['goal','الأهداف'],['ht','نهاية الشوط'],['ft','نهاية المباراة'],['thread','ثريد الملخص']];
+const PTABS=[['brief','📋 بريف الفول تايم'],['preview','قبل المباراة'],['lineup','التشكيلة'],['goal','الأهداف'],['ht','نهاية الشوط'],['ft','نهاية المباراة'],['thread','ثريد الملخص']];
 
 /* ---------- match studio ---------- */
 let CUR=null,SUM=null,ptab=null;
@@ -451,7 +460,7 @@ async function renderMatch(id,quiet){
   if(!m){$('mhero').innerHTML='<p>لم نجد هذه المباراة.</p>';return}
   if(!quiet){$('posts').innerHTML='<div class="skel"></div>'}
   SUM=await loadSummary(id);CUR=m;if(!TABLE)try{TABLE=await loadTable()}catch(e){}
-  if(!ptab)ptab=m.state==='pre'?'preview':m.state==='post'?'ft':'goal';
+  if(!ptab)ptab=m.state==='pre'?'preview':m.state==='post'?'brief':'goal';
   const [s,l]=status(m);
   $('mhero').innerHTML=`<div class="st${l?' l':''}">${esc(s)} · ${esc(fmtDay(m.date))}</div><div class="row"><div class="tm">${crest(m.home)}${esc(tn(m.home))}</div><div class="sc">${m.state==='pre'?esc(fmtTime(m.date)):esc(m.away.score)+' - '+esc(m.home.score)}</div><div class="tm">${crest(m.away)}${esc(tn(m.away))}</div></div>${m.venue?`<div class="st">🏟️ ${esc(m.venue)}</div>`:''}`;
   renderPosts(quiet);
@@ -478,7 +487,7 @@ function renderPosts(quiet){
   $('ptabs').innerHTML=PTABS.map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===ptab}">${t}</button>`).join('');
   const box=$('posts');
   if(quiet&&box.contains(document.activeElement))return; // don't overwrite while editing
-  box.innerHTML=P[ptab].map((g,i)=>`<div class="post" data-i="${i}"><textarea id="pt-${ptab}-${i}" aria-label="نص المنشور">${esc(g())}</textarea><div class="bar"><span class="cnt"></span><button type="button" data-re>🎲 كابشن آخر</button><button type="button" data-copy>نسخ</button><button type="button" class="pri" data-sim>محاكاة النشر على X</button></div></div>`).join('');
+  box.innerHTML=P[ptab].map((g,i)=>`<div class="post" data-i="${i}"><textarea id="pt-${ptab}-${i}" aria-label="نص المنشور">${esc(g())}</textarea><div class="bar"><span class="cnt"></span>${ptab==='brief'?'':'<button type="button" data-re>🎲 كابشن آخر</button>'}<button type="button" data-copy>نسخ</button><button type="button" class="pri" data-sim>محاكاة النشر على X</button></div></div>`).join('');
   box.querySelectorAll('.post').forEach(updPost);
 }
 function updPost(p){const t=p.querySelector('textarea').value,n=xlen(t),c=p.querySelector('.cnt');c.textContent=n+' / 280';c.classList.toggle('over',n>280)}
@@ -664,6 +673,7 @@ $('sim').addEventListener('click',e=>{if(e.target.id==='sim')simClose();const b=
 addEventListener('keydown',e=>{if(e.key==='Escape'){simClose();$('dlg').classList.remove('on')}});
 $('simCopyAll').addEventListener('click',()=>copy(SIM_T.join('\n\n———\n\n')));
 $('posts').addEventListener('click',e=>{if(!e.target.closest('[data-sim]'))return;const all=[...$('posts').querySelectorAll('textarea')].map(x=>x.value);simOpen(ptab==='thread'?all:[e.target.closest('.post').querySelector('textarea').value],true)});
+$('mlist').addEventListener('click',e=>{const bb=e.target.closest('[data-brief]');if(bb){const m=(cache[curDay]||[]).find(x=>x.id===bb.dataset.brief);if(m)copy(briefFT(m,null));return}});
 $('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-qsim]');if(!b)return;const m=(cache[curDay]||[]).find(x=>x.id===b.dataset.qsim);if(m)simOpen([quickPost(m)],false)});
 /* ---------- live goal alerts ---------- */
 function beep(){try{const a=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)());[0,.18].forEach((t,i)=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=i?1046:784;g.gain.setValueAtTime(.2,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch(e){}}
