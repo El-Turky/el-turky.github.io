@@ -789,7 +789,7 @@ function milestones(){
   }
   const L=ARABS.filter(a=>ARD[a.id]&&!a.cup).map(a=>({a,...ARD[a.id]}));
   const top=(f,lbl)=>{const s=L.slice().sort((x,y)=>f(y)-f(x));if(s[0]&&f(s[0])>0){out.push({a:s[0].a,ty:['👑 الأفضل بين العرب','ok'],tx:`${lbl} هذا الموسم (${f(s[0])})`,left:0,date:t0});
-    for(let i=1;i<s.length;i++){const g=f(s[i-1])-f(s[i]);if(f(s[i])>0&&g<=1)out.push({a:s[i].a,ty:['⏳ يقترب من إنجاز','nr'],tx:g===0?`يتساوى مع ${pn(s[i-1].a.en)} في ${lbl}`:`يحتاج ${g===1?'واحدًا':g} لمعادلة ${pn(s[i-1].a.en)} في ${lbl}`,left:g,date:t0})}}};
+    for(let i=1;i<s.length;i++){const g=f(s[i-1])-f(s[i]);if(f(s[i])>0&&g<=1)out.push({a:s[i].a,ty:g===0?['⚖️ يتساوى في الأرقام','nr']:['⏳ يقترب من إنجاز','nr'],tx:g===0?`يتساوى مع ${pn(s[i-1].a.en)} في ${lbl}`:`يحتاج ${g===1?'واحدًا':g} لمعادلة ${pn(s[i-1].a.en)} في ${lbl}`,left:g,date:t0})}}};
   top(x=>x.goals,'الأهداف');top(x=>x.ast,'الصناعة');top(x=>x.goals+x.ast,'المساهمات');
   return out;
 }
