@@ -286,7 +286,7 @@ const iso=s=>s?'\u2066'+s+'\u2069':'';
 const mn=s=>String(s||'').replace(/'/g,'').trim();
 
 /* ---------- settings ---------- */
-const DEF={handle:'@seriea_ar',tag:'#الدوري_الإيطالي',tagCup:'#كأس_إيطاليا',tagSuper:'#السوبر_الإيطالي',extra:'',names:{},coaches:{107:'رافاييلي بالادينو',112:'غاتوزو'}};
+const DEF={handle:'@seriea_ar',tag:'#الدوري_الإيطالي',tagCup:'#كأس_إيطاليا',tagSuper:'#السوبر_الإيطالي',extra:'',names:{},coaches:{103:'أموريم',104:'غاسبريني',105:'ساري',109:'غروسو',110:'كييفو',111:'سباليتي',112:'غاتوزو',114:'أليغري',239:'أباتي',2572:'سيسك فابريغاس',3263:'دي روسي',3997:'أكويلاني',4057:'ألفيني'}};
 let SET={...DEF};
 try{SET={...DEF,...JSON.parse(localStorage.getItem('sa_settings')||localStorage.getItem('sa_settings_bak')||'{}')}}catch(e){try{SET={...DEF,...JSON.parse(localStorage.getItem('sa_settings_bak')||'{}')}}catch(x){}}
 SET.names=SET.names||{};
