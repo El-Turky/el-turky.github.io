@@ -315,7 +315,7 @@ function normEvent(e,comp){
   const h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');const st=e.status.type;
   const so=h.shootoutScore!=null&&a.shootoutScore!=null?{h:h.shootoutScore,a:a.shootoutScore}:null;
   return {id:e.id,comp,round:e.season?.slug||'',so,win:h.winner?h.team.id:a.winner?a.team.id:null,date:new Date(e.date),state:st.state,name:st.name,clock:e.status.displayClock,venue:venueAr(c.venue?.fullName,h.team.id),home:T(h),away:T(a),
-    ev:(c.details||[]).map(d=>({kind:d.redCard?'red':d.scoringPlay?'goal':d.yellowCard?'yellow':'other',og:d.ownGoal,pen:d.penaltyKick,team:d.team?.id,min:d.clock?.displayValue||'',who:d.athletesInvolved?.[0]?.displayName||''})).filter(x=>x.kind==='goal'||x.kind==='red')};
+    ev:(c.details||[]).filter(d=>!d.shootout).map(d=>({kind:d.redCard?'red':d.scoringPlay?'goal':d.yellowCard?'yellow':'other',og:d.ownGoal,pen:d.penaltyKick,team:d.team?.id,min:d.clock?.displayValue||'',who:d.athletesInvolved?.[0]?.displayName||''})).filter(x=>x.kind==='goal'||x.kind==='red')};
 }
 async function loadDay(d,force){
   if(cache[d]&&!force)return cache[d];
@@ -328,7 +328,7 @@ function normSummary(su){
   return {
     xi:(su.rosters||[]).map(r=>({team:r.team?.id,form:r.formation||'',xi:(r.roster||[]).filter(p=>p.starter).map(p=>({n:p.athlete?.displayName,j:p.jersey,pos:p.position?.abbreviation||''})),bench:(r.roster||[]).filter(p=>!p.starter).map(p=>({n:p.athlete?.displayName,j:p.jersey}))})),
     stats:(su.boxscore?.teams||[]).map(t=>({team:t.team?.id,s:Object.fromEntries((t.statistics||[]).map(x=>[x.name,x.displayValue]))})),
-    key:(su.keyEvents||[]).map(k=>({t:k.type?.text||'',min:k.clock?.displayValue||'',team:k.team?.id,p:(k.participants||[]).map(x=>x.athlete?.displayName),goal:!!k.scoringPlay}))
+    key:(su.keyEvents||[]).filter(k=>!k.shootout).map(k=>({t:k.type?.text||'',min:k.clock?.displayValue||'',team:k.team?.id,p:(k.participants||[]).map(x=>x.athlete?.displayName),goal:!!k.scoringPlay}))
   };
 }
 async function loadSummary(id){
