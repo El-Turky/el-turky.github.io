@@ -44,6 +44,7 @@ nav a[aria-current]{background:#fff;color:var(--blue)}nav a:hover:not([aria-curr
       <a href="#matches">المباريات</a>
       <a href="#table">الترتيب</a>
       <a href="#scorers">الهدافون</a>
+      <a href="#squads">الفرق</a>
       <a href="#settings">الإعدادات</a>
     </nav>
   </div>
@@ -215,6 +216,23 @@ tr.z-ucl td:first-child{box-shadow:inset -4px 0 var(--blue2)}tr.z-uel td:first-c
 #toast.on{opacity:1}
 footer{border-top:1px solid var(--line);padding:20px 16px;text-align:center;font-size:14px;color:var(--mute)}
 </style>
+<style>
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:18px}
+.teams button{justify-content:flex-start;gap:10px;min-height:52px}
+.teams img{width:32px;height:32px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}
+.teams button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sqh{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.sqh label{display:grid;gap:6px;font-weight:600;flex:1 1 260px}
+.sqh input,.sq input{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px;width:100%}
+.sq td{white-space:normal}.sq td:nth-child(1){width:48px}.sq td:nth-child(2){width:100px;font-size:14px;color:var(--mute)}
+.sq input.ch{border-color:var(--green)}
+</style>
+<section id="v-squads" hidden>
+  <div class="sec-h"><div><h2>الفرق واللاعبين</h2><p class="mute" style="margin:4px 0 0">اختر فريقًا لتعديل اسم المدرب وأسماء اللاعبين. كل تعديل يُحفظ تلقائيًا ويُستخدم في المنشورات والصور.</p></div></div>
+  <div class="teams" id="teams"></div>
+  <div id="squad"><div class="empty">اختر فريقًا من القائمة بالأعلى.</div></div>
+</section>
+
 <section id="v-settings" hidden>
   <div class="sec-h"><h2>الإعدادات</h2></div>
   <div class="form">
@@ -223,15 +241,14 @@ footer{border-top:1px solid var(--line);padding:20px 16px;text-align:center;font
     <label>هاشتاج كأس إيطاليا<input id="sTagCup" placeholder="#كأس_إيطاليا"></label>
     <label>هاشتاج السوبر الإيطالي<input id="sTagSuper" placeholder="#السوبر_الإيطالي"></label>
     <label>هاشتاجات إضافية (اختياري)<input id="sExtra" placeholder="#سيري_آ"></label>
-    <div class="acts" style="justify-content:start"><button class="pri" id="sSave" type="button">حفظ</button></div>
-    <h3 style="margin-top:14px">مدربو الفرق</h3>
-    <p class="mute" style="margin:0">يُستخدم اسم المدرب في الكابشنات مثل "كتيبة غاتوزو تحافظ على الصدارة". اتركه فارغًا لاستخدام لقب الفريق.</p>
-    <div class="names" id="coaches"></div>
-    <div class="acts" style="justify-content:start"><button id="cSave" class="pri" type="button">حفظ المدربين</button></div>
+    <p class="mute" style="margin:0">✓ كل التعديلات تُحفظ تلقائيًا أثناء الكتابة. أسماء اللاعبين والمدربين تعدّلها من صفحة <a href="#squads">الفرق</a>.</p>
+    <h3 style="margin-top:14px">نسخة احتياطية</h3>
+    <p class="mute" style="margin:0">احفظ نسخة من كل تعديلاتك (المدربين والأسماء والهاشتاجات) لتنقلها لجهاز آخر أو متصفح آخر.</p>
+    <div class="acts" style="justify-content:start"><button class="pri" id="bkDl" type="button">تنزيل نسخة احتياطية</button><button id="bkUp" type="button">استعادة من ملف</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
     <h3 style="margin-top:14px">أسماء اللاعبين بالعربي</h3>
     <p class="mute" style="margin:0">لاعبون جدد ليسوا في القاموس، وظهروا بتعريب تلقائي. صحّح الاسم مرة واحدة ويُستخدم في كل المنشورات والصور. لاسم مختصر مختلف اكتب: الاسم الكامل|المختصر</p>
     <div class="names" id="names"></div>
-    <div class="acts" style="justify-content:start"><button id="nSave" class="pri" type="button">حفظ الأسماء</button><button id="nExport" type="button">نسخ القاموس</button><button id="nImport" type="button">لصق قاموس</button></div>
+    <div class="acts" style="justify-content:start"><button id="nExport" type="button">نسخ القاموس</button><button id="nImport" type="button">لصق قاموس</button></div>
   </div>
 </section>
 </main>
@@ -271,9 +288,11 @@ const mn=s=>String(s||'').replace(/'/g,'').trim();
 /* ---------- settings ---------- */
 const DEF={handle:'@seriea_ar',tag:'#الدوري_الإيطالي',tagCup:'#كأس_إيطاليا',tagSuper:'#السوبر_الإيطالي',extra:'',names:{},coaches:{107:'رافاييلي بالادينو',112:'غاتوزو'}};
 let SET={...DEF};
-try{SET={...DEF,...JSON.parse(localStorage.getItem('sa_settings')||'{}')}}catch(e){}
-SET.coaches={...DEF.coaches,...(SET.coaches||{})};
-const saveSet=()=>{try{localStorage.setItem('sa_settings',JSON.stringify(SET))}catch(e){}};
+try{SET={...DEF,...JSON.parse(localStorage.getItem('sa_settings')||localStorage.getItem('sa_settings_bak')||'{}')}}catch(e){try{SET={...DEF,...JSON.parse(localStorage.getItem('sa_settings_bak')||'{}')}}catch(x){}}
+SET.names=SET.names||{};
+if(!SET.coaches||typeof SET.coaches!=='object')SET.coaches={...DEF.coaches};
+const saveSet=()=>{try{const j=JSON.stringify(SET);localStorage.setItem('sa_settings',j);localStorage.setItem('sa_settings_bak',j)}catch(e){toast('تعذر الحفظ في هذا المتصفح')}};
+let svT;const autoSave=()=>{clearTimeout(svT);svT=setTimeout(()=>{saveSet();toast('تم الحفظ تلقائيًا ✓')},500)};
 const missing=new Map();
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function translit(s){
@@ -665,15 +684,41 @@ async function renderScorers(){
 
 /* ---------- settings view ---------- */
 function renderSettings(){
-  $('coaches').innerHTML=Object.keys(NICK).map(id=>`<span style="direction:rtl;text-align:right">${esc(TEAMS[id][0])}</span><input data-c="${id}" value="${esc((SET.coaches||{})[id]||'')}" placeholder="اسم المدرب" aria-label="مدرب ${esc(TEAMS[id][0])}">`).join('');
   $('sHandle').value=SET.handle;$('sTag').value=SET.tag;$('sTagCup').value=SET.tagCup||DEF.tagCup;$('sTagSuper').value=SET.tagSuper||DEF.tagSuper;$('sExtra').value=SET.extra;
   const all=new Map(missing);for(const k in SET.names)if(!all.has(k))all.set(k,k);
   $('names').innerHTML=all.size?[...all].map(([k,en])=>`<span>${esc(en)}</span><input data-k="${esc(k)}" value="${esc(SET.names[k]||'')}" placeholder="الاسم بالعربي" aria-label="الاسم العربي لـ ${esc(en)}">`).join(''):'<p class="mute" style="grid-column:1/-1">كل الأسماء التي ظهرت لها ترجمة عربية ✓ افتح مباريات أكثر لتظهر أسماء جديدة هنا.</p>';
 }
 function applyHandle(){$('hdHandle').textContent=SET.handle+' · مركز التغطية';$('ftHandle').textContent=SET.handle}
 
+/* ---------- squads ---------- */
+let SQ_T=null;const rosters={};
+const POS={G:'حارس مرمى',D:'مدافع',M:'وسط',F:'مهاجم'};
+const CUP_ONLY=['119','2923','4050'];
+function renderSquads(){
+  $('teams').innerHTML=Object.keys(NICK).map(id=>`<button type="button" data-team="${id}" aria-pressed="${id===SQ_T}"><img src="${esc(LOGO[id]||'https://a.espncdn.com/i/teamlogos/soccer/500/'+id+'.png')}" alt="" loading="lazy">${esc(TEAMS[id][0])}</button>`).join('');
+  if(SQ_T)renderSquad(SQ_T);
+}
+async function renderSquad(id){
+  const box=$('squad');box.innerHTML='<div class="skel"></div>';
+  if(rosters[id]===undefined){try{const j=await getJSON(B(CUP_ONLY.includes(id)?'ita.coppa_italia':'ita.1')+'teams/'+id+'/roster');rosters[id]=(j.athletes||[]).map(p=>({en:p.displayName,j:p.jersey||'',pos:(p.position?.abbreviation||'?')[0]}))}catch(e){rosters[id]=null}}
+  if(SQ_T!==id)return;const R=rosters[id];
+  const head=`<div class="sqh"><label>مدرب ${esc(TEAMS[id][0])}<input data-coach="${id}" value="${esc((SET.coaches||{})[id]||'')}" placeholder="مثال: غاتوزو (اختياري)"></label><label>بحث عن لاعب<input type="search" id="sqq" placeholder="اكتب جزءًا من الاسم…"></label></div>`;
+  if(!R){box.innerHTML=head+'<p class="mute">تعذر تحميل قائمة اللاعبين الآن. حاول مرة أخرى بعد قليل.</p>';return}
+  const ord={G:0,D:1,M:2,F:3};const list=R.slice().sort((a,b)=>(ord[a.pos]??4)-(ord[b.pos]??4)||(+a.j||99)-(+b.j||99));
+  box.innerHTML=head+`<div class="scroll"><table class="sq"><thead><tr><th>#</th><th>المركز</th><th>الاسم الكامل</th><th>الاسم المختصر</th></tr></thead><tbody>${list.map(p=>{const k=norm(p.en),v=pnRaw(p.en).split('|'),mine=!!SET.names[k];
+    return `<tr data-k="${esc(k)}"><td>${esc(p.j)}</td><td>${POS[p.pos]||''}</td><td><input data-full class="${mine?'ch':''}" value="${esc(v[0])}" aria-label="الاسم الكامل"></td><td><input data-short class="${mine?'ch':''}" value="${esc(v[1]||'')}" placeholder="${esc(pns(p.en))}" aria-label="الاسم المختصر"></td></tr>`}).join('')}</tbody></table></div>
+    <p class="mute" style="font-size:14px">الإطار الأخضر = اسم عدّلته أنت. امسح الاسم الكامل لإرجاع الاسم الأصلي. الاسم المختصر يُستخدم في البريف المختصر والصور، واتركه فارغًا ليُحسب تلقائيًا.</p>`;
+}
+$('teams').addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(!b)return;SQ_T=b.dataset.team;$('teams').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSquad(SQ_T);$('squad').scrollIntoView({behavior:'smooth',block:'start'})});
+$('squad').addEventListener('input',e=>{const t=e.target;
+  if(t.id==='sqq'){const q=t.value.trim();$('squad').querySelectorAll('tbody tr').forEach(r=>{const v=r.querySelector('[data-full]').value;r.hidden=!!q&&!v.includes(q)});return}
+  if(t.dataset.coach){const v=t.value.trim();SET.coaches=SET.coaches||{};if(v)SET.coaches[t.dataset.coach]=v;else delete SET.coaches[t.dataset.coach];autoSave();return}
+  const r=t.closest('tr[data-k]');if(!r)return;const k=r.dataset.k,f=r.querySelector('[data-full]').value.trim(),sh=r.querySelector('[data-short]').value.trim();
+  if(f)SET.names[k]=f+(sh?'|'+sh:'');else delete SET.names[k];r.querySelectorAll('input').forEach(i=>i.classList.toggle('ch',!!f));autoSave();
+});
+
 /* ---------- router ---------- */
-function route(){const h=location.hash.slice(1)||'matches';if(h.startsWith('match-'))return {v:'match',id:h.slice(6)};return {v:['matches','table','scorers','settings'].includes(h)?h:'matches'}}
+function route(){const h=location.hash.slice(1)||'matches';if(h.startsWith('match-'))return {v:'match',id:h.slice(6)};return {v:['matches','table','scorers','squads','settings'].includes(h)?h:'matches'}}
 async function go(){
   const r=route();
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+r.v);
@@ -684,6 +729,7 @@ async function go(){
   if(r.v==='table')renderTable();
   if(r.v==='scorers')renderScorers();
   if(r.v==='settings')renderSettings();
+  if(r.v==='squads')renderSquads();
 }
 addEventListener('hashchange',go);
 
@@ -713,9 +759,11 @@ $('sctxt').addEventListener('click',()=>{if(!LEAD)return;copy('ترتيب هدا
 $('tblimg').addEventListener('click',async()=>{if(!TABLE)return;const cv=await drawList('جدول الترتيب',TABLE.map(r=>({t:r.t,label:tn(r.t),v:r.pts,sub:`${r.gp} مباراة · ${r.gd>0?'+':''}${r.gd}`,z:r.z})),'النقاط');exportCanvas(cv,'dl','ترتيب_الدوري_الإيطالي')});
 $('scimg').addEventListener('click',async()=>{if(!LEAD)return;const cv=await drawList('هدافو الدوري',LEAD.g.slice(0,10).map(r=>({t:r.t,label:pn(r.n),v:r.v,sub:tn(r.t)})),'أهداف');exportCanvas(cv,'dl','هدافو_الدوري')});
 $('asimg').addEventListener('click',async()=>{if(!LEAD)return;const cv=await drawList('صناع اللعب',LEAD.a.slice(0,10).map(r=>({t:r.t,label:pn(r.n),v:r.v,sub:tn(r.t)})),'صناعة');exportCanvas(cv,'dl','صناع_اللعب')});
-$('sSave').addEventListener('click',()=>{SET.handle=$('sHandle').value.trim()||DEF.handle;if(!SET.handle.startsWith('@'))SET.handle='@'+SET.handle;SET.tag=$('sTag').value.trim()||DEF.tag;SET.tagCup=$('sTagCup').value.trim()||DEF.tagCup;SET.tagSuper=$('sTagSuper').value.trim()||DEF.tagSuper;SET.extra=$('sExtra').value.trim();saveSet();applyHandle();toast('تم الحفظ ✓')});
-$('nSave').addEventListener('click',()=>{$('names').querySelectorAll('input').forEach(i=>{const v=i.value.trim();if(v)SET.names[i.dataset.k]=v;else delete SET.names[i.dataset.k]});saveSet();toast('تم حفظ الأسماء ✓')});
-$('cSave').addEventListener('click',()=>{SET.coaches={};$('coaches').querySelectorAll('input').forEach(i=>{const v=i.value.trim();if(v)SET.coaches[i.dataset.c]=v});saveSet();toast('تم حفظ المدربين ✓')});
+function readSettings(){SET.handle=$('sHandle').value.trim()||DEF.handle;if(!SET.handle.startsWith('@'))SET.handle='@'+SET.handle;SET.tag=$('sTag').value.trim()||DEF.tag;SET.tagCup=$('sTagCup').value.trim()||DEF.tagCup;SET.tagSuper=$('sTagSuper').value.trim()||DEF.tagSuper;SET.extra=$('sExtra').value.trim();applyHandle()}
+$('v-settings').addEventListener('input',e=>{const t=e.target;if(t.id==='bkFile')return;if(t.dataset.k!=null){const v=t.value.trim();if(v)SET.names[t.dataset.k]=v;else delete SET.names[t.dataset.k]}else readSettings();autoSave()});
+$('bkDl').addEventListener('click',()=>{const b=new Blob([JSON.stringify(SET,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='seriea-ar-backup-'+ymd(new Date())+'.json';document.body.append(a);a.click();a.remove();toast('تم تنزيل النسخة الاحتياطية')});
+$('bkUp').addEventListener('click',()=>$('bkFile').click());
+$('bkFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());SET={...SET,...o,names:{...SET.names,...(o.names||{})},coaches:{...SET.coaches,...(o.coaches||{})}};saveSet();applyHandle();renderSettings();toast('تمت الاستعادة ✓')}catch(x){toast('الملف غير صالح')}e.target.value=''});
 $('nExport').addEventListener('click',()=>copy(JSON.stringify(SET.names,null,1)));
 $('nImport').addEventListener('click',()=>{$('imp').value='';$('dlg').classList.add('on');$('imp').focus()});
 $('impNo').addEventListener('click',()=>$('dlg').classList.remove('on'));
