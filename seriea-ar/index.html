@@ -365,7 +365,7 @@ let curDay=ymd(new Date());
 function renderDays(){
   const today=new Date();let h='';
   const off=Math.round((Date.UTC(+curDay.slice(0,4),+curDay.slice(4,6)-1,+curDay.slice(6))-Date.UTC(+ymd(today).slice(0,4),+ymd(today).slice(4,6)-1,+ymd(today).slice(6)))/864e5);
-  const lo=Math.min(-4,off-4),hi=Math.max(10,off+4);
+  const lo=Math.min(-7,off-4),hi=Math.max(10,off+4);
   for(let i=lo;i<=hi;i++){const d=addDays(today,i),k=ymd(d);const lbl=i===0?'اليوم':i===-1?'أمس':i===1?'غدًا':new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,weekday:'short'}).format(d);
     h+=`<button type="button" data-d="${k}" class="${i===0?'today':''}" aria-pressed="${k===curDay}"${i===0?' aria-current="date"':''}>${lbl}<small>${new Intl.DateTimeFormat('ar-EG',{timeZone:TZ,day:'numeric',month:'short'}).format(d)}</small></button>`}
   $('days').innerHTML=h;$('days').querySelector('[aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'});
