@@ -254,7 +254,7 @@ details.edit{background:var(--card);border:1px solid var(--line);border-radius:1
     <div><h3>⚽ حصاد العرب في آخر 7 أيام</h3><div class="harv" id="arHarvest"><div class="mute">جارٍ التحميل…</div></div></div>
     <div><h3>📋 القائمة</h3><div class="scroll"><table class="sortable" id="arTbl"><thead><tr><th>اللاعب</th><th>الفريق</th><th>الجنسية</th><th>العمر</th><th>تاريخ الميلاد</th><th>مباريات الموسم</th><th>أهداف</th><th>صناعة</th><th>مساهمات</th><th>مباريات المسيرة في الدوري الإيطالي</th><th>إنستجرام</th></tr></thead><tbody><tr><td colspan="11">جارٍ التحميل…</td></tr></tbody></table></div></div>
     <div><h3>🏅 الإنجازات والأرقام القريبة وأعياد الميلاد</h3><div class="scroll"><table class="sortable" id="msTbl"><thead><tr><th>اللاعب</th><th>النوع</th><th>التفاصيل</th><th>المتبقي</th><th>التاريخ</th></tr></thead><tbody></tbody></table></div>
-    <p class="mute" style="font-size:14px">إنجازات المسيرة في الدوري الإيطالي (50 مباراة، 10 أهداف…) تُحسب عندما تضيف أرقام اللاعب قبل هذا الموسم من خانة التعديل بالأسفل. بدونها تُحسب أرقام هذا الموسم فقط.</p></div>
+    <p class="mute" style="font-size:14px">الإنجازات محسوبة على مسيرة كل لاعب في الدوري الإيطالي (أرقامه قبل هذا الموسم + أرقام الموسم الحالي). يمكنك تصحيح أي رقم من خانة التعديل بالأسفل.</p></div>
     <details class="edit"><summary>✏️ تعديل بيانات اللاعبين: إنستجرام والأرقام قبل هذا الموسم</summary><div class="ed" id="arEdit"></div></details>
   </div>
 </section>
@@ -779,12 +779,12 @@ function milestones(){
       if(left<=60)out.push({a,ty:left===0?['🎂 عيد ميلاده اليوم','bd']:['🎂 عيد ميلاد','bd'],tx:`يكمل ${nx.getFullYear()-bd.getUTCFullYear()} عامًا`,left,date:nx})}
     const tot=a.cup?{apps:+b.saApps||0,goals:+b.saGoals||0,ast:+b.saAst||0}:{apps:(+b.saApps||0)+d.apps,goals:(+b.saGoals||0)+d.goals,ast:(+b.saAst||0)+d.ast};
     const sc=hasB?'في الدوري الإيطالي':'هذا الموسم';
-    const chk=(v,steps,one,few,near)=>{const nx=steps.find(x=>x>v);if(nx!=null&&nx-v<=near&&v>0)out.push({a,ty:['⏳ يقترب من إنجاز','nr'],tx:`${nx} ${pl(nx,one,few)} ${sc}`,left:nx-v,date:t0});if(steps.includes(v)&&v>0)out.push({a,ty:['🏅 إنجاز','ok'],tx:`وصل إلى ${v} ${pl(v,one,few)} ${sc}`,left:0,date:t0})};
-    chk(hasB?tot.apps:d.apps,[10,25,50,75,100,125,150,200,250,300,350,400],'مباراة','مباريات',3);
-    chk(hasB?tot.goals:d.goals,[5,10,15,20,25,30,40,50,75,100],'هدف','أهداف',2);
-    chk(hasB?tot.ast:d.ast,[5,10,15,20,25,30,40,50],'صناعة','صناعات',2);
+    const chk=(v,steps,one,few,near,prev)=>{const nx=steps.find(x=>x>v);if(nx!=null&&nx-v<=near&&v>0)out.push({a,ty:['⏳ يقترب من إنجاز','nr'],tx:`${nx} ${pl(nx,one,few)} ${sc}`,left:nx-v,date:t0});const hit=steps.filter(x=>x<=v&&x>(prev||0)).pop();if(hit)out.push({a,ty:['🏅 إنجاز هذا الموسم','ok'],tx:`وصل إلى ${hit} ${pl(hit,one,few)} ${sc}`,left:0,date:t0})};
+    chk(hasB?tot.apps:d.apps,[10,25,50,75,100,125,150,200,250,300,350,400],'مباراة','مباريات',3,a.cup?tot.apps:(hasB?+b.saApps:0));
+    chk(hasB?tot.goals:d.goals,[5,10,15,20,25,30,40,50,75,100],'هدف','أهداف',2,a.cup?tot.goals:(hasB?+b.saGoals:0));
+    chk(hasB?tot.ast:d.ast,[5,10,15,20,25,30,40,50],'صناعة','صناعات',2,a.cup?tot.ast:(hasB?+b.saAst:0));
     if(b.clubApps!==undefined&&b.clubApps!==''){const v=(+b.clubApps)+d.apps;const nx=[25,50,75,100,150,200,250,300].find(x=>x>v);if(nx&&nx-v<=3)out.push({a,ty:['⏳ يقترب من إنجاز','nr'],tx:`${nx} مباراة مع ${tn({id:a.t})}`,left:nx-v,date:t0})}
-    if(d.goals===1)out.push({a,ty:['🏅 إنجاز','ok'],tx:'أول هدف له هذا الموسم',left:0,date:t0});
+    if(d.goals===1&&!a.cup)out.push({a,ty:['🏅 إنجاز','ok'],tx:'أول هدف له هذا الموسم',left:0,date:t0});
   }
   const L=ARABS.filter(a=>ARD[a.id]&&!a.cup).map(a=>({a,...ARD[a.id]}));
   const top=(f,lbl)=>{const s=L.slice().sort((x,y)=>f(y)-f(x));if(s[0]&&f(s[0])>0){out.push({a:s[0].a,ty:['👑 الأفضل بين العرب','ok'],tx:`${lbl} هذا الموسم (${f(s[0])})`,left:0,date:t0});
