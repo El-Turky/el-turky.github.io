@@ -20,7 +20,8 @@ button,.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);back
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .pri{background:var(--red);border-color:var(--red);color:#fff}.dark{background:var(--blue);border-color:var(--blue);color:#fff}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-.scroll{overflow-x:auto}
+.scroll{overflow:visible}
+.days,.tabs,.flt{scrollbar-width:none}.days::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
 .mute{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -56,7 +57,9 @@ nav a[aria-current]{background:#fff;color:var(--blue)}nav a:hover:not([aria-curr
 main{padding-block:22px 60px}
 .sec-h{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .sec-h h2{font-size:clamp(26px,4vw,38px)}
-.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:16px}
+.dnav{display:flex;align-items:center;gap:8px;margin-bottom:16px}.dnav>.days{flex:1;margin:0;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.dnav .arw{flex:none;width:44px;height:52px;padding:0;border-radius:12px;font-size:22px}.dnav .cal{flex:none;position:relative;width:44px;height:52px;padding:0;border-radius:12px;font-size:20px;overflow:hidden}.dnav .cal input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 24px}
 .days button{flex:none;scroll-snap-align:start;flex-direction:column;gap:0;min-width:74px;padding:6px 10px;line-height:1.3}
 .days button small{font-weight:400;color:var(--mute);font-size:13px}
 .days button.today{border:2px solid var(--red);color:var(--red)}.days button.today small{color:var(--red)}
@@ -102,7 +105,7 @@ tr.arabRow td{background:#d6ad3c14}tr.arabRow td:nth-child(2)::after{content:" �
 <section id="v-matches" hidden>
   <div class="sec-h"><div><h2>المباريات</h2><p class="mute" style="margin:4px 0 0">كل المواعيد بتوقيت القاهرة · تحديث تلقائي كل 15 ثانية أثناء المباريات · <span id="upd"></span></p></div>
   <button id="refresh" type="button">تحديث الآن</button></div>
-  <div class="days" id="days" role="toolbar" aria-label="اختر اليوم"></div>
+  <div class="dnav"><button type="button" class="arw" id="dPrev" aria-label="الأيام السابقة">›</button><div class="days" id="days" role="toolbar" aria-label="اختر اليوم"></div><button type="button" class="arw" id="dNext" aria-label="الأيام التالية">‹</button><label class="cal btn" title="اختر تاريخًا">📅<input type="date" id="dPick" aria-label="اختر تاريخًا"></label></div>
   <div class="flt" id="flt" role="toolbar" aria-label="البطولة"><button type="button" data-f="all" aria-pressed="true">كل البطولات</button><button type="button" data-f="ita.1" aria-pressed="false">الدوري الإيطالي</button><button type="button" data-f="ita.coppa_italia" aria-pressed="false">🏆 كأس إيطاليا</button><button type="button" data-f="ita.super_cup" aria-pressed="false">🏆 السوبر الإيطالي</button></div>
   <div class="tools"><div class="chips" id="mchips"></div><div class="acts"><button type="button" data-day="sched">📋 مواعيد اليوم</button><button type="button" data-day="res">📋 نتائج اليوم</button><button type="button" class="dark" data-day="briefs">📋 كل البريفات</button></div></div>
   <div id="arabDay"></div>
@@ -116,7 +119,7 @@ tr.arabRow td{background:#d6ad3c14}tr.arabRow td:nth-child(2)::after{content:" �
 .hero .row .tm{font-size:18px}.hero .sc{font-size:56px}.hero .st{color:#cdd6f5}.hero .st.l{color:#ff8a9b}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .panel h3{font-size:19px;margin-bottom:10px}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tabs button{flex:none}
 .tabs button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .post{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:var(--bg)}
@@ -165,7 +168,21 @@ tr.arabRow td{background:#d6ad3c14}tr.arabRow td:nth-child(2)::after{content:" �
 
 <style>
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;font-size:15px}
-th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.msel{display:none;gap:8px;margin-bottom:10px;align-items:center}.msel select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;flex:1}
+@media(max-width:720px){
+ .msel{display:flex}
+ table.stack thead{display:none}table.stack,table.stack tbody{display:block;background:none;border-radius:0}
+ table.stack tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+ table.stack td{border:0;padding:2px 0;text-align:start;display:flex;justify-content:space-between;gap:8px;font-size:15px}
+ table.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}
+ table.stack td:first-child,table.stack td.n,table.stack td.full{grid-column:1/-1;font-size:17px;font-weight:700}
+ table.stack td:first-child::before,table.stack td.n::before{content:none}
+ table.stack td:empty{display:none}
+ table.stack td.n{order:-1}
+ table.stack tr:has(td.n) td:first-child{grid-column:auto;font-size:15px;font-weight:400}
+ table.stack tr:has(td.n) td:first-child::before{content:attr(data-l)}
+}
 th{background:var(--blue);color:#fff;font-weight:600}
 td.n{text-align:right;font-weight:600}
 td.n img,td.n .ab{width:30px;height:30px;padding:3px;vertical-align:middle;margin-inline-end:8px;font-size:10px;display:inline-grid}
@@ -177,7 +194,7 @@ tr.z-ucl td:first-child{box-shadow:inset -4px 0 var(--blue2)}tr.z-uel td:first-c
 <section id="v-table" hidden>
   <div class="sec-h"><div><h2>جدول الترتيب</h2><p class="mute" style="margin:4px 0 0">الدوري الإيطالي · موسم 2026/27</p></div>
   <div class="acts"><button class="pri" id="tblimg" type="button">صورة الترتيب</button><button id="tbltxt" type="button">📋 نسخ الترتيب نصًا</button></div></div>
-  <div class="scroll"><table id="tbl" class="sortable"><thead><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>نقاط</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="tbl" class="sortable stack"><thead><tr><th>#</th><th>الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>نقاط</th></tr></thead><tbody></tbody></table></div>
   <div class="legend"><span style="--c:var(--blue2)">دوري الأبطال</span><span style="--c:#f59e0b">الدوري الأوروبي</span><span style="--c:var(--green)">دوري المؤتمر</span><span style="--c:var(--red)">الهبوط</span></div>
 </section>
 
@@ -185,8 +202,8 @@ tr.z-ucl td:first-child{box-shadow:inset -4px 0 var(--blue2)}tr.z-uel td:first-c
   <div class="sec-h"><div><h2>الهدافون وصناع اللعب</h2><p class="mute" style="margin:4px 0 0">أفضل 20 لاعبًا هذا الموسم</p></div>
   <div class="acts"><button class="pri" id="scimg" type="button">صورة الهدافين</button><button id="sctxt" type="button">📋 نسخ الهدافين نصًا</button><button id="asimg" type="button">صورة صناع اللعب</button></div></div>
   <div class="two">
-    <div class="scroll"><table id="tsc" class="sortable"><thead><tr><th>#</th><th>اللاعب</th><th>الفريق</th><th>مباريات</th><th>أهداف</th></tr></thead><tbody></tbody></table></div>
-    <div class="scroll"><table id="tas" class="sortable"><thead><tr><th>#</th><th>اللاعب</th><th>الفريق</th><th>مباريات</th><th>صناعة</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="tsc" class="sortable stack"><thead><tr><th>#</th><th>اللاعب</th><th>الفريق</th><th>مباريات</th><th>أهداف</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="tas" class="sortable stack"><thead><tr><th>#</th><th>اللاعب</th><th>الفريق</th><th>مباريات</th><th>صناعة</th></tr></thead><tbody></tbody></table></div>
   </div>
 </section>
 
@@ -250,10 +267,11 @@ details.edit{background:var(--card);border:1px solid var(--line);border-radius:1
 <section id="v-arabs" hidden>
   <div class="sec-h"><div><h2>🌍 اللاعبون العرب في الدوري الإيطالي</h2><p class="mute" style="margin:4px 0 0">أرقام الموسم الحالي في الدوري، أعياد الميلاد، والإنجازات القريبة. اضغط على أي عنوان عمود للترتيب.</p></div>
   <div class="acts"><button class="pri" id="arCopy" type="button">📋 حصاد العرب (آخر 7 أيام)</button></div></div>
+  <div class="flt" id="arNav" role="navigation" aria-label="أقسام الصفحة"><button type="button" data-go="arHarvest">⚽ الحصاد</button><button type="button" data-go="arTbl">📋 القائمة</button><button type="button" data-go="msTbl">🏅 الإنجازات</button><button type="button" data-go="arEdit">✏️ التعديل</button></div>
   <div class="arh">
     <div><h3>⚽ حصاد العرب في آخر 7 أيام</h3><div class="harv" id="arHarvest"><div class="mute">جارٍ التحميل…</div></div></div>
-    <div><h3>📋 القائمة</h3><div class="scroll"><table class="sortable" id="arTbl"><thead><tr><th>اللاعب</th><th>الفريق</th><th>الجنسية</th><th>العمر</th><th>تاريخ الميلاد</th><th>مباريات الموسم</th><th>أهداف</th><th>صناعة</th><th>مساهمات</th><th>مباريات المسيرة في الدوري الإيطالي</th><th>إنستجرام</th></tr></thead><tbody><tr><td colspan="11">جارٍ التحميل…</td></tr></tbody></table></div></div>
-    <div><h3>🏅 الإنجازات والأرقام القريبة وأعياد الميلاد</h3><div class="scroll"><table class="sortable" id="msTbl"><thead><tr><th>اللاعب</th><th>النوع</th><th>التفاصيل</th><th>المتبقي</th><th>التاريخ</th></tr></thead><tbody></tbody></table></div>
+    <div><h3>📋 القائمة</h3><div class="scroll"><table class="sortable stack" id="arTbl"><thead><tr><th>اللاعب</th><th>الفريق</th><th>الجنسية</th><th>العمر</th><th>تاريخ الميلاد</th><th>مباريات الموسم</th><th>أهداف</th><th>صناعة</th><th>مساهمات</th><th>مباريات المسيرة في الدوري الإيطالي</th><th>إنستجرام</th></tr></thead><tbody><tr><td colspan="11">جارٍ التحميل…</td></tr></tbody></table></div></div>
+    <div><h3>🏅 الإنجازات والأرقام القريبة وأعياد الميلاد</h3><div class="flt" id="msF" role="toolbar" aria-label="تصفية"><button type="button" data-m="" aria-pressed="true">الكل</button><button type="button" data-m="ok" aria-pressed="false">🏅 إنجازات</button><button type="button" data-m="nr" aria-pressed="false">⏳ قريب</button><button type="button" data-m="bd" aria-pressed="false">🎂 أعياد ميلاد</button></div><div class="scroll"><table class="sortable stack" id="msTbl"><thead><tr><th>اللاعب</th><th>النوع</th><th>التفاصيل</th><th>المتبقي</th><th>التاريخ</th></tr></thead><tbody></tbody></table></div>
     <p class="mute" style="font-size:14px">الإنجازات محسوبة على مسيرة كل لاعب في الدوري الإيطالي (أرقامه قبل هذا الموسم + أرقام الموسم الحالي). يمكنك تصحيح أي رقم من خانة التعديل بالأسفل.</p></div>
     <details class="edit"><summary>✏️ تعديل بيانات اللاعبين: إنستجرام والأرقام قبل هذا الموسم</summary><div class="ed" id="arEdit"></div></details>
   </div>
@@ -798,7 +816,7 @@ async function renderArabs(){
   $('arTbl').tBodies[0].innerHTML=ARABS.map(a=>{const d=ARD[a.id]||{};const ig=igOf(a);const ga=(d.goals||0)+(d.ast||0);const bb={...(ARAB_BASE[a.id]||{}),...((SET.arabs||{})[a.id]||{})};const car=(+bb.saApps||0)+(a.cup?0:(d.apps||0));
     return `<tr><td data-v="${esc(pn(a.en))}"><span class="pl">${a.f} ${esc(pn(a.en))}</span></td><td data-v="${esc(tn(T(a)))}"><span class="pl"><img src="${esc(LOGO[a.t]||'https://a.espncdn.com/i/teamlogos/soccer/500/'+a.t+'.png')}" alt="">${esc(tn(T(a)))}${a.cup?' <span class="mute">(الكأس)</span>':''}</span></td><td>${esc(a.nat)}</td><td data-v="${d.dob?ageOf(d.dob):''}">${d.dob?ageOf(d.dob):'–'}</td><td data-v="${d.dob?d.dob.slice(5,10):''}">${d.dob?esc(fmtD(d.dob)):'–'}</td><td data-v="${d.apps??0}">${d.apps??'–'}</td><td data-v="${d.goals??0}">${d.goals??'–'}</td><td data-v="${d.ast??0}">${d.ast??'–'}</td><td data-v="${ga}"><b>${ga}</b></td><td data-v="${car}"><b class="arb">${car}</b></td><td>${ig?`<a class="ig" target="_blank" rel="noopener" href="https://www.instagram.com/${esc(ig)}/">@${esc(ig)}</a>`:`<a class="ig s" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(a.en+' instagram')}">بحث ↗</a>`}</td></tr>`}).join('');
   const ms=milestones();
-  $('msTbl').tBodies[0].innerHTML=ms.length?ms.map(x=>`<tr><td data-v="${esc(pn(x.a.en))}"><span class="pl">${x.a.f} ${esc(pn(x.a.en))}</span></td><td data-v="${esc(x.ty[0])}"><span class="badge2 ${x.ty[1]}">${esc(x.ty[0])}</span></td><td>${esc(x.tx)}</td><td data-v="${x.left}">${x.left===0?'✓':x.left+(x.ty[1]==='bd'?' يوم':'')}</td><td data-v="${x.date.getTime()}">${esc(new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'long'}).format(x.date))}</td></tr>`).join(''):'<tr><td colspan="5">لا توجد إنجازات قريبة الآن.</td></tr>';
+  $('msTbl').tBodies[0].innerHTML=ms.length?ms.map(x=>`<tr data-t="${x.ty[1]}"><td data-v="${esc(pn(x.a.en))}"><span class="pl">${x.a.f} ${esc(pn(x.a.en))}</span></td><td data-v="${esc(x.ty[0])}"><span class="badge2 ${x.ty[1]}">${esc(x.ty[0])}</span></td><td>${esc(x.tx)}</td><td data-v="${x.left}">${x.left===0?'✓':x.left+(x.ty[1]==='bd'?' يوم':'')}</td><td data-v="${x.date.getTime()}">${esc(new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'long'}).format(x.date))}</td></tr>`).join(''):'<tr><td colspan="5">لا توجد إنجازات قريبة الآن.</td></tr>';applyMsF();
   const E=SET.arabs||{};
   $('arEdit').innerHTML='<span class="h">اللاعب</span><span class="h">إنستجرام (@)</span><span class="h">مباريات سابقة في الدوري</span><span class="h">أهداف سابقة</span><span class="h">صناعة سابقة</span><span class="h">مباريات سابقة مع فريقه</span>'+ARABS.map(a=>{const e={...(ARAB_BASE[a.id]||{}),...(E[a.id]||{})};const f=(k,ph)=>`<input data-a="${a.id}" data-f="${k}" value="${esc(e[k]??'')}" placeholder="${ph}" inputmode="${k==='ig'?'text':'numeric'}" aria-label="${esc(pn(a.en))} ${ph}">`;
     return `<span class="nm">${a.f} <b>${esc(pn(a.en))}</b></span>${f('ig','اسم الحساب')}${f('saApps','0')}${f('saGoals','0')}${f('saAst','0')}${f('clubApps','0')}`}).join('');
@@ -807,6 +825,9 @@ async function renderArabs(){
   HARV=(await arabContribs(all)).sort((x,y)=>y.m.date-x.m.date);
   $('arHarvest').innerHTML=HARV.length?HARV.map(c=>`<div><b class="arb">${c.k==='goal'?'⚽':'🅰️'}</b><span>${esc(contribLine(c))}</span><span class="mute">${esc(new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(c.m.date))}</span></div>`).join(''):'<div class="mute">لا توجد أهداف أو صناعات للاعبين العرب في آخر 7 أيام.</div>';
 }
+$('arNav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=$(b.dataset.go);if(b.dataset.go==='arEdit')t.closest('details').open=true;t.closest('div,details').scrollIntoView({behavior:'smooth',block:'start'})});
+let MSF='';$('msF').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;MSF=b.dataset.m;$('msF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));applyMsF()});
+function applyMsF(){$('msTbl').tBodies[0].querySelectorAll('tr').forEach(r=>{const t=r.dataset.t;r.hidden=!!MSF&&t!==MSF})}
 $('arCopy').addEventListener('click',()=>{if(!HARV.length){toast('لا توجد مساهمات لنسخها');return}copy(`🌍 حصاد العرب في الدوري الإيطالي\n\n${HARV.map(contribLine).join('\n')}\n\n${SET.tag}`)});
 $('arEdit').addEventListener('input',e=>{const t=e.target;if(!t.dataset.a)return;SET.arabs=SET.arabs||{};const o=SET.arabs[t.dataset.a]=SET.arabs[t.dataset.a]||{};const v=t.value.trim();if(v==='')delete o[t.dataset.f];else o[t.dataset.f]=t.dataset.f==='ig'?v:(+v||0);autoSave()});
 $('arEdit').addEventListener('change',()=>renderArabs());
@@ -818,7 +839,11 @@ document.addEventListener('click',e=>{const th=e.target.closest('table.sortable 
   rows.sort((a,b)=>{const x=val(a),y=val(b);const r=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ar');return dir==='asc'?r:-r});
   rows.forEach(r=>tb.tBodies[0].append(r));});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('table.sortable th'))e.target.click()});
-function markSortable(){document.querySelectorAll('table.sortable th').forEach(th=>{th.classList.add('srt');th.tabIndex=0})}
+function markSortable(){document.querySelectorAll('table.sortable th').forEach(th=>{th.classList.add('srt');th.tabIndex=0});
+  document.querySelectorAll('table.sortable').forEach(tb=>{if(tb.previousElementSibling?.classList.contains('msel'))return;const ths=[...tb.tHead.rows[0].cells];const w=document.createElement('div');w.className='msel';
+    w.innerHTML=`<span class="mute">ترتيب حسب</span><select aria-label="ترتيب القائمة"><option value="">—</option>${ths.map((t,i)=>`<option value="${i}:desc">${esc(t.textContent.trim())} ▼</option><option value="${i}:asc">${esc(t.textContent.trim())} ▲</option>`).join('')}</select>`;
+    tb.before(w);w.querySelector('select').onchange=e=>{const [i,d]=e.target.value.split(':');if(i==='')return;const th=ths[+i];th.dataset.dir=d==='asc'?'desc':'asc';th.click()}})}
+new MutationObserver(()=>{for(const c of document.querySelectorAll('table.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan||1;const h=c.closest('table').tHead?.rows[0]?.cells[i];c.dataset.l=h?h.textContent.trim():''}}).observe(document.body,{childList:true,subtree:true});
 
 /* ---------- squads ---------- */
 let SQ_T=null;const rosters={};
@@ -835,7 +860,7 @@ async function renderSquad(id){
   const head=`<div class="sqh"><label>مدرب ${esc(TEAMS[id][0])}<input data-coach="${id}" value="${esc((SET.coaches||{})[id]||'')}" placeholder="مثال: غاتوزو (اختياري)"></label><label>بحث عن لاعب<input type="search" id="sqq" placeholder="اكتب جزءًا من الاسم…"></label></div>`;
   if(!R){box.innerHTML=head+'<p class="mute">تعذر تحميل قائمة اللاعبين الآن. حاول مرة أخرى بعد قليل.</p>';return}
   const ord={G:0,D:1,M:2,F:3};const list=R.slice().sort((a,b)=>(ord[a.pos]??4)-(ord[b.pos]??4)||(+a.j||99)-(+b.j||99));
-  box.innerHTML=head+`<div class="scroll"><table class="sq"><thead><tr><th>#</th><th>المركز</th><th>الاسم الكامل</th><th>الاسم المختصر</th></tr></thead><tbody>${list.map(p=>{const k=norm(p.en),v=pnRaw(p.en).split('|'),mine=!!SET.names[k];
+  box.innerHTML=head+`<div class="scroll"><table class="sq stack"><thead><tr><th>#</th><th>المركز</th><th>الاسم الكامل</th><th>الاسم المختصر</th></tr></thead><tbody>${list.map(p=>{const k=norm(p.en),v=pnRaw(p.en).split('|'),mine=!!SET.names[k];
     return `<tr data-k="${esc(k)}" class="${isArab(p.en)?'arabRow':''}"><td>${esc(p.j)}</td><td>${POS[p.pos]||''}</td><td><input data-full class="${mine?'ch':''}" value="${esc(v[0])}" aria-label="الاسم الكامل"></td><td><input data-short class="${mine?'ch':''}" value="${esc(v[1]||'')}" placeholder="${esc(pns(p.en))}" aria-label="الاسم المختصر"></td></tr>`}).join('')}</tbody></table></div>
     <p class="mute" style="font-size:14px">الإطار الأخضر = اسم عدّلته أنت. امسح الاسم الكامل لإرجاع الاسم الأصلي. الاسم المختصر يُستخدم في البريف المختصر والصور، واتركه فارغًا ليُحسب تلقائيًا.</p>`;
 }
@@ -875,6 +900,9 @@ async function goNext(){const b=$('nextBtn');if(b){b.disabled=true;b.textContent
   if(b){b.disabled=false;b.textContent='لا توجد مباريات قريبة'}}
 $('mlist').addEventListener('click',e=>{if(e.target.id==='nextBtn')goNext()});
 $('flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;FILTER=b.dataset.f;$('flt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderMatches()});
+$('dPrev').addEventListener('click',()=>{const d=$('days');d.scrollBy({left:d.clientWidth*.8})});
+$('dNext').addEventListener('click',()=>{const d=$('days');d.scrollBy({left:-d.clientWidth*.8})});
+$('dPick').addEventListener('change',e=>{const v=e.target.value;if(!v)return;curDay=v.replace(/-/g,'');renderMatches(1)});
 $('refresh').addEventListener('click',()=>renderMatches(1));
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ptab=b.dataset.t;renderPosts()});
 $('posts').addEventListener('input',e=>{const p=e.target.closest('.post');if(p)updPost(p)});
