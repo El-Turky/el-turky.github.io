@@ -360,3 +360,13 @@ a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 [dir=rtl] .case.feat .top h3{font-size:clamp(32px,3.6vw,44px);max-width:5em}
 [dir=rtl] .wall li.new::after{content:"الآن";font-family:Cairo,Tahoma,sans-serif}
 [dir=rtl] .title{line-height:1.6}
+
+/* card links: the whole card opens the original post */
+.case{position:relative}
+.go{align-self:flex-start;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;border-radius:10px;background:var(--pitch);color:#fff;font-weight:700;font-size:15px;text-decoration:none;transition:background .25s}
+.go svg{width:15px;height:15px;flex:none}
+[dir=rtl] .go svg{transform:scaleX(-1)}
+.go::after{content:"";position:absolute;inset:0;border-radius:16px}
+.case:hover .go{background:var(--red)}
+.go:focus-visible{outline:none}
+.go:focus-visible::after{outline:3px solid var(--red);outline-offset:-3px}
