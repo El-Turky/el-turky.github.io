@@ -3,7 +3,7 @@
 // Open the site once with ?me=1 to stop alerts for your own browser, ?me=0 to turn them back on.
 {
   // Web3Forms access key. It is meant to be public. While it is empty, nothing is sent.
-  const KEY = '';
+  const KEY = '6f55a136-c82e-4d58-bb0e-2d6bf467a2fc';
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch {} }
