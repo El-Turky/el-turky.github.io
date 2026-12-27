@@ -18,8 +18,9 @@
   const send = (kind, title, tag) => {
     if (!live || bot || store.get('visit-me')) return;
     const d = new Date(), day = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-    if (store.get('visit-' + kind) === day) return;
-    store.set('visit-' + kind, day);
+    const key = 'alert-' + kind;
+    if (store.get(key) === day) return;
+    store.set(key, day);
     const via = from || store.get('visit-from');
     let ref = '';
     try { ref = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch {}
@@ -29,10 +30,10 @@
       document.documentElement.lang === 'ar' ? 'Arabic page' : 'English page',
       /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Phone' : 'Computer'
     ].filter(Boolean).join('\n');
-    fetch('https://ntfy.sh/', {
-      method: 'POST', mode: 'no-cors', keepalive: true,
-      body: JSON.stringify({ topic: TOPIC, title, message: info, tags: [tag] })
-    }).catch(() => {});
+    // Post to the channel's own address: ntfy refuses the JSON form on its root address.
+    fetch('https://ntfy.sh/' + TOPIC + '?' + new URLSearchParams({ title, tags: tag }), {
+      method: 'POST', keepalive: true, body: info
+    }).then(r => { if (!r.ok) throw r.status; }).catch(() => store.set(key, ''));
   };
 
   // Wait a moment so pages opened by accident or preloaded are not counted.
